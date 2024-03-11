@@ -1,4 +1,5 @@
 import 'Pages/day_counter.dart';
+import 'Pages/day_duration.dart';
 import 'package:flutter/material.dart';
 
 void main() {
@@ -12,6 +13,7 @@ class SmallTools extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp(
       title: 'ToolBox',
+      debugShowCheckedModeBanner: false,
       theme: ThemeData(
         colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
         useMaterial3: true,
@@ -29,18 +31,43 @@ class HomePage extends StatefulWidget {
 }
 
 class _HomePageState extends State<HomePage> {
-  // ### Include page here
+  int currentIndex = 0;
   final PageController _pageController = PageController();
-  final List<Widget> _pages = [
-    DayCounter(),
-  ];
+
+  // ### Include page here
+  final Map<String, Widget> _pages = {
+    "DayCounter": const DayCounter(),
+    "DayDuration": const DayDuration(),
+  };
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      appBar: AppBar(
+        title: const Text('ToolBox', style: TextStyle(color: Colors.white)),
+        backgroundColor: Theme.of(context).colorScheme.primary,
+        actions: _pages.keys
+            .map(
+              (e) => IconButton(
+                onPressed: () {
+                  _pageController.jumpToPage(_pages.keys.toList().indexOf(e));
+                },
+                icon: Icon(
+                  _pages.keys.toList().indexOf(e) == currentIndex ? Icons.circle : Icons.circle_outlined,
+                  color: Colors.white,
+                ),
+              ),
+            )
+            .toList(),
+      ),
       body: PageView(
         controller: _pageController,
-        children: _pages,
+        children: _pages.values.toList(),
+        onPageChanged: (index) {
+          setState(() {
+            currentIndex = index;
+          });
+        },
       ),
     );
   }
