@@ -46,19 +46,21 @@ class _HomePageState extends State<HomePage> {
       appBar: AppBar(
         title: const Text('ToolBox', style: TextStyle(color: Colors.white)),
         backgroundColor: Theme.of(context).colorScheme.primary,
-        actions: _pages.keys
-            .map(
-              (e) => IconButton(
-                onPressed: () {
-                  _pageController.jumpToPage(_pages.keys.toList().indexOf(e));
-                },
-                icon: Icon(
-                  _pages.keys.toList().indexOf(e) == currentIndex ? Icons.circle : Icons.circle_outlined,
-                  color: Colors.white,
-                ),
+        actions: _pages.keys.map((e) {
+          int nowIndex = _pages.keys.toList().indexOf(e);
+          return TextButton(
+            onPressed: () {
+              _pageController.jumpToPage(nowIndex);
+            },
+            child: Text(
+              e,
+              style: TextStyle(
+                fontSize: 20,
+                color: nowIndex == currentIndex ? Colors.white : Colors.grey,
               ),
-            )
-            .toList(),
+            ),
+          );
+        }).toList(),
       ),
       body: PageView(
         controller: _pageController,
