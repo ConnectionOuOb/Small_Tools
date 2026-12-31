@@ -1,30 +1,29 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
-
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-
+import 'package:small_tools/logic/dates.dart';
 import 'package:small_tools/main.dart';
 
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
+  test('calendar day helpers ignore time of day', () {
+    final start = DateTime(2024, 1, 1, 23, 30);
+    final end = DateTime(2024, 1, 3, 1, 0);
+    expect(calendarDaysBetween(start, end), 2);
+    expect(inclusiveDaysBetween(start, end), 3);
+  });
+
+  testWidgets('home shows day tools and can switch language', (tester) async {
     await tester.pumpWidget(const SmallTools());
+    expect(find.text('工具箱'), findsOneWidget);
+    expect(find.text('日數計算'), findsWidgets);
 
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
+    await tester.tap(find.byTooltip('語言'));
+    await tester.pumpAndSettle();
+    expect(find.text('ToolBox'), findsOneWidget);
+    expect(find.text('Day Counter'), findsWidgets);
 
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
-    await tester.pump();
-
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+    await tester.tap(find.text('Day Duration'));
+    await tester.pumpAndSettle();
+    expect(find.text('Pick start date'), findsOneWidget);
+    expect(find.byType(NavigationBar), findsOneWidget);
   });
 }
