@@ -3,6 +3,7 @@ import 'Pages/day_duration.dart';
 import 'l10n/strings.dart';
 import 'theme/app_theme.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 
 void main() {
   runApp(const SmallTools());
@@ -28,6 +29,15 @@ class _SmallToolsState extends State<SmallTools> {
       darkTheme: AppTheme.dark(),
       themeMode: ThemeMode.system,
       locale: _locale,
+      supportedLocales: const [
+        Locale('zh', 'TW'),
+        Locale('en', 'US'),
+      ],
+      localizationsDelegates: const [
+        GlobalMaterialLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+      ],
       home: HomePage(
         strings: strings,
         locale: _locale,
@@ -69,7 +79,9 @@ class _HomePageState extends State<HomePage> {
         title: Text(strings.appTitle),
         actions: [
           IconButton(
-            tooltip: strings.language,
+            tooltip: widget.locale.languageCode == 'zh'
+                ? strings.switchToEnglish
+                : strings.switchToChinese,
             onPressed: () {
               widget.onLocaleChanged(
                 widget.locale.languageCode == 'zh'
@@ -81,7 +93,12 @@ class _HomePageState extends State<HomePage> {
           ),
         ],
       ),
-      body: SafeArea(child: pages[currentIndex]),
+      body: SafeArea(
+        child: IndexedStack(
+          index: currentIndex,
+          children: pages,
+        ),
+      ),
       bottomNavigationBar: NavigationBar(
         selectedIndex: currentIndex,
         onDestinationSelected: (index) => setState(() => currentIndex = index),

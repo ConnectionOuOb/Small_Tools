@@ -1,13 +1,19 @@
-# Small_Tools
+# Small Tools
 
 A Flutter toolbox with a day counter and a date-range calculator.
 
+- [English](README.md)
+- [繁體中文](README.zh-TW.md)
+
+Day counts use calendar dates in UTC so results stay correct across daylight-saving changes, leap years, and year boundaries.
+
 ## Features
 
-- Day Counter: days from a chosen start date until today
-- Day Duration: days between two dates, including an inclusive count
+- Day Counter: elapsed and inclusive days from a chosen start date until today
+- Day Duration: elapsed and inclusive days between two dates
 - English and Traditional Chinese (繁體中文)
 - Light and dark themes that follow the system
+- Start dates for the day counter cannot be later than today
 
 ## Requirements
 
@@ -35,9 +41,19 @@ flutter build web
 ## Tests
 
 ```bash
-flutter analyze
+flutter analyze --no-fatal-infos
 flutter test
 ```
+
+The date tests cover leap years, century leap-year rules, year boundaries, and daylight-saving transitions.
+
+## Date counting
+
+- **Days since start** and **days between** are elapsed calendar days. The same calendar day is `0`.
+- **Inclusive days** count both the start date and the end date. The same calendar day is `1`.
+- The day counter rejects a start date after today.
+
+See [docs/dates.md](docs/dates.md) for the calendar rules.
 
 ## Branches
 
@@ -47,55 +63,3 @@ flutter test
 ## License
 
 This repository does not currently include a LICENSE file.
-
----
-
-# Small_Tools
-
-以 Flutter 製作的工具箱，提供日數計算與日期區間計算。
-
-## 功能
-
-- 日數計算：從選定起始日算到今天
-- 日期區間：計算兩個日期之間的天數，並提供含起迄日的天數
-- 英文與繁體中文
-- 跟隨系統的淺色與深色主題
-
-## 需求
-
-- Flutter 3.x
-- Flutter 支援的桌面、行動或網頁目標
-
-## 安裝
-
-```bash
-git clone https://github.com/ConnectionOuOb/Small_Tools.git
-cd Small_Tools
-flutter pub get
-flutter run
-```
-
-## 建置
-
-```bash
-flutter build linux
-flutter build windows
-flutter build macos
-flutter build web
-```
-
-## 測試
-
-```bash
-flutter analyze
-flutter test
-```
-
-## 分支
-
-- `main`：正式版
-- `dev`：預覽版
-
-## 授權
-
-本儲存庫目前沒有 LICENSE 檔案。

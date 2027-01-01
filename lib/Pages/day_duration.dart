@@ -18,19 +18,20 @@ class _DayDurationState extends State<DayDuration> {
 
   Future<void> _pick({required bool isStart}) async {
     final now = DateTime.now();
+    final today = localDateOnly(now);
     final current = isStart ? start : end;
     final picked = await pickDate(
       context,
-      initial: current ?? now,
+      initial: current ?? today,
       first: DateTime(1970),
-      last: DateTime(now.year + 20, 12, 31),
+      last: DateTime(today.year + 20, 12, 31),
     );
     if (picked == null || !mounted) return;
     setState(() {
       if (isStart) {
-        start = dateOnly(picked);
+        start = localDateOnly(picked);
       } else {
-        end = dateOnly(picked);
+        end = localDateOnly(picked);
       }
     });
   }
@@ -39,14 +40,16 @@ class _DayDurationState extends State<DayDuration> {
   Widget build(BuildContext context) {
     final strings = widget.strings;
     final textTheme = Theme.of(context).textTheme;
+    final scheme = Theme.of(context).colorScheme;
     final rangeInvalid = start != null && end != null && end!.isBefore(start!);
+    final waitingForEnd = start != null && end == null;
 
     return Align(
       alignment: Alignment.topCenter,
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 720),
         child: ListView(
-          padding: const EdgeInsets.all(24),
+          padding: const EdgeInsets.fromLTRB(24, 24, 24, 32),
           children: [
             Text(strings.dayDuration, style: textTheme.headlineMedium),
             const SizedBox(height: 8),
@@ -69,33 +72,55 @@ class _DayDurationState extends State<DayDuration> {
               ],
             ),
             const SizedBox(height: 24),
-            if (start != null || end != null)
+            if (start == null && end == null)
               Card(
                 child: Padding(
                   padding: const EdgeInsets.all(20),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text('${strings.startDate}: ${start == null ? '—' : _fmt(start!)}'),
-                      const SizedBox(height: 8),
-                      Text('${strings.endDate}: ${end == null ? '—' : _fmt(end!)}'),
-                      const SizedBox(height: 16),
-                      if (rangeInvalid)
+                  child: Text(
+                    strings.emptyResult,
+                    style: textTheme.bodyLarge,
+                  ),
+                ),
+              )
+            else
+              Semantics(
+                liveRegion: true,
+                label: strings.resultSemantics,
+                child: Card(
+                  child: Padding(
+                    padding: const EdgeInsets.all(20),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
                         Text(
-                          strings.invalidRange,
-                          style: textTheme.titleMedium?.copyWith(
-                            color: Theme.of(context).colorScheme.error,
-                          ),
-                        )
-                      else if (start != null && end != null) ...[
-                        Text(
-                          '${strings.daysBetween}: ${calendarDaysBetween(start!, end!)}',
-                          style: textTheme.headlineSmall,
+                          '${strings.startDate}: ${start == null ? '—' : _fmt(start!)}',
                         ),
                         const SizedBox(height: 8),
-                        Text('${strings.inclusiveDays}: ${inclusiveDaysBetween(start!, end!)}'),
+                        Text(
+                          '${strings.endDate}: ${end == null ? '—' : _fmt(end!)}',
+                        ),
+                        const SizedBox(height: 16),
+                        if (rangeInvalid)
+                          Text(
+                            strings.invalidRange,
+                            style: textTheme.titleMedium?.copyWith(
+                              color: scheme.error,
+                            ),
+                          )
+                        else if (waitingForEnd)
+                          Text(strings.pickEndHint, style: textTheme.bodyLarge)
+                        else if (start != null && end != null) ...[
+                          Text(
+                            '${strings.daysBetween}: ${calendarDaysBetween(start!, end!)}',
+                            style: textTheme.headlineSmall,
+                          ),
+                          const SizedBox(height: 8),
+                          Text(
+                            '${strings.inclusiveDays}: ${inclusiveDaysBetween(start!, end!)}',
+                          ),
+                        ],
                       ],
-                    ],
+                    ),
                   ),
                 ),
               ),
