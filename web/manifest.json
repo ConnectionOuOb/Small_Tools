@@ -1,11 +1,11 @@
 {
-    "name": "small_tools",
-    "short_name": "small_tools",
+    "name": "Small Tools",
+    "short_name": "Small Tools",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "A collection of accessible and valuable tools.",
+    "background_color": "#F0FDFA",
+    "theme_color": "#0D9488",
+    "description": "Day counter and date-range calculator.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [
